@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Time · Prog III</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --orange:  #FF6B35;
+  --yellow:  #FFD23F;
+  --blue:    #4ECDC4;
+  --pink:    #FF6B9D;
+  --purple:  #C77DFF;
+  --green:   #06D6A0;
+  --red:     #EF233C;
+  --navy:    #1A1A2E;
+  --white:   #FFFDF7;
+  --font:    'Nunito', sans-serif;
+  --mono:    'Space Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--yellow);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 16px 80px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ── BLOBS ── */
+.blob-bg { position: fixed; z-index: 0; pointer-events: none; }
+.blob-bg.b1 { width:220px;height:220px;background:var(--orange);top:-60px;left:-60px;border-radius:60% 40% 70% 30%/50% 60% 40% 50%;animation:float1 6s ease-in-out infinite; }
+.blob-bg.b2 { width:160px;height:160px;background:var(--pink);top:40px;right:-40px;border-radius:40% 60% 30% 70%/60% 40% 70% 30%;animation:float2 7s ease-in-out infinite; }
+.blob-bg.b3 { width:200px;height:200px;background:var(--blue);bottom:10%;left:-50px;border-radius:70% 30% 50% 50%/30% 70% 40% 60%;animation:float1 8s ease-in-out infinite reverse; }
+.blob-bg.b4 { width:140px;height:140px;background:var(--purple);bottom:5%;right:-30px;border-radius:50% 50% 40% 60%/60% 40% 60% 40%;animation:float2 5s ease-in-out infinite; }
+@keyframes float1 { 0%,100%{transform:translate(0,0) rotate(0deg)} 33%{transform:translate(12px,-18px) rotate(8deg)} 66%{transform:translate(-8px,10px) rotate(-5deg)} }
+@keyframes float2 { 0%,100%{transform:translate(0,0) rotate(0deg)} 33%{transform:translate(-14px,10px) rotate(-6deg)} 66%{transform:translate(10px,-14px) rotate(9deg)} }
+
+/* ── CARITA ── */
+.face { display:inline-flex;align-items:center;justify-content:center;font-size:28px;width:52px;height:52px;border-radius:50%;background:var(--white);border:3px solid var(--navy);box-shadow:3px 3px 0 var(--navy);flex-shrink:0;transition:transform 0.3s cubic-bezier(.34,1.56,.64,1); }
+.face:hover { transform:scale(1.15) rotate(10deg); }
+
+@keyframes popIn { from{opacity:0;transform:scale(0.88) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
+
+/* ══════════════════════════════════════
+   PANTALLA DE INICIO
+══════════════════════════════════════ */
+#home {
+  width: 100%;
+  max-width: 700px;
+  position: relative;
+  z-index: 1;
+  animation: popIn 0.4s cubic-bezier(.34,1.56,.64,1);
+}
+.home-header {
+  text-align: center;
+  margin-bottom: 32px;
+  padding-top: 20px;
+}
+.home-title {
+  font-size: 52px;
+  font-weight: 900;
+  color: var(--navy);
+  text-shadow: 4px 4px 0 rgba(0,0,0,0.12);
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.home-title span { color: var(--orange); }
+.home-sub {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--navy);
+  opacity: 0.6;
+  margin-top: 8px;
+  font-family: var(--mono);
+}
+
+.home-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.mode-card {
+  background: var(--white);
+  border: 4px solid var(--navy);
+  border-radius: 24px;
+  box-shadow: 7px 7px 0 var(--navy);
+  padding: 28px 24px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.mode-card:hover {
+  transform: translate(-4px,-4px);
+  box-shadow: 11px 11px 0 var(--navy);
+}
+.mode-card:active {
+  transform: translate(2px,2px);
+  box-shadow: 4px 4px 0 var(--navy);
+}
+
+.mode-card.teoria { border-top: 8px solid var(--blue); }
+.mode-card.practica { border-top: 8px solid var(--purple); }
+
+.mode-emoji { font-size: 48px; }
+.mode-title {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--navy);
+}
+.mode-pill {
+  font-size: 11px;
+  font-weight: 800;
+  font-family: var(--mono);
+  padding: 5px 14px;
+  border-radius: 99px;
+  border: 2px solid var(--navy);
+}
+.teoria .mode-pill  { background: var(--blue);   color: var(--navy); }
+.practica .mode-pill { background: var(--purple); color: var(--white); }
+
+.mode-info {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  opacity: 0.6;
+  line-height: 1.5;
+}
+.mode-formula {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--yellow);
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  padding: 6px 12px;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* ══════════════════════════════════════
+   QUIZ
+══════════════════════════════════════ */
+#quiz-wrap {
+  display: none;
+  width: 100%;
+  max-width: 800px;
+  position: relative;
+  z-index: 1;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* top bar */
+.top-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.quiz-brand { font-size: 26px; font-weight: 900; color: var(--navy); text-shadow: 3px 3px 0 rgba(0,0,0,0.1); }
+.quiz-brand span { color: var(--orange); }
+.btn-home {
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 800;
+  background: var(--white);
+  border: 2px solid var(--navy);
+  border-radius: 99px;
+  padding: 6px 14px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--navy);
+  transition: transform 0.13s, box-shadow 0.13s;
+}
+.btn-home:hover { transform: translate(-2px,-2px); box-shadow: 5px 5px 0 var(--navy); }
+
+/* stats */
+.stats-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.stat-card {
+  background: var(--white);
+  border: 3px solid var(--navy);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 var(--navy);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.stat-label { font-size: 9px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--mono); }
+.stat-val   { font-size: 20px; font-weight: 900; color: var(--navy); line-height: 1.1; }
+.c-orange { color: var(--orange) !important; }
+.c-green  { color: var(--green)  !important; }
+.c-blue   { color: var(--blue)   !important; }
+
+/* progress */
+.prog-wrap { width:100%; margin-bottom:14px; }
+.prog-track { height:14px;background:var(--white);border:3px solid var(--navy);border-radius:99px;overflow:hidden; }
+.prog-fill  { height:100%;background:linear-gradient(90deg,var(--orange),var(--pink));border-radius:99px;transition:width 0.45s cubic-bezier(.4,0,.2,1);width:0%; }
+
+/* card */
+.quiz-card {
+  width: 100%;
+  background: var(--white);
+  border: 4px solid var(--navy);
+  border-radius: 28px;
+  box-shadow: 8px 8px 0 var(--navy);
+  overflow: hidden;
+  animation: popIn 0.35s cubic-bezier(.34,1.56,.64,1);
+}
+.card-stripe {
+  height: 10px;
+  background: repeating-linear-gradient(-45deg,var(--orange) 0px,var(--orange) 10px,var(--yellow) 10px,var(--yellow) 20px);
+}
+.card-header { display:flex;align-items:center;justify-content:space-between;padding:14px 24px 10px;gap:10px;flex-wrap:wrap; }
+.card-header-left { display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
+
+.q-badge { font-size:11px;font-weight:800;font-family:var(--mono);padding:5px 12px;border-radius:99px;border:2px solid var(--navy);letter-spacing:0.04em; }
+.badge-teoria   { background:var(--blue);   color:var(--navy); }
+.badge-practica { background:var(--purple); color:var(--white); }
+
+.multi-badge { font-size:10px;font-weight:800;font-family:var(--mono);padding:4px 10px;border-radius:99px;border:2px solid var(--navy);background:var(--pink);color:var(--white);animation:wiggle 1.4s ease infinite; }
+@keyframes wiggle { 0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(3deg)} }
+
+.bloque-tag { font-size:11px;font-weight:700;color:var(--navy);opacity:0.5;font-family:var(--mono); }
+
+.q-body { padding:4px 24px 16px; }
+.q-text { font-size:18px;font-weight:800;color:var(--navy);line-height:1.5;margin-bottom:12px; }
+
+.code-block { background:var(--navy);color:#A8D8EA;font-family:var(--mono);font-size:13px;line-height:1.75;padding:16px 18px;border-radius:14px;border:3px solid var(--navy);margin-bottom:16px;overflow-x:auto;white-space:pre; }
+
+/* options */
+.options-grid { display:flex;flex-direction:column;gap:10px;padding:0 24px 20px; }
+.opt-btn { width:100%;text-align:left;background:var(--white);border:3px solid var(--navy);border-radius:16px;box-shadow:4px 4px 0 var(--navy);padding:12px 16px;display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-family:var(--font);font-size:14px;font-weight:700;color:var(--navy);transition:transform 0.13s,box-shadow 0.13s,background 0.13s; }
+.opt-btn:hover:not(:disabled) { transform:translate(-3px,-3px);box-shadow:7px 7px 0 var(--navy);background:#FFF8E1; }
+.opt-btn:active:not(:disabled) { transform:translate(2px,2px);box-shadow:2px 2px 0 var(--navy); }
+.opt-btn:disabled { cursor:default; }
+.opt-letter { display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;border:2px solid var(--navy);font-size:12px;font-weight:900;font-family:var(--mono);flex-shrink:0;background:var(--yellow);transition:all 0.15s; }
+
+.opt-btn.selected-multi { background:#FFF3CD;border-color:var(--orange);box-shadow:4px 4px 0 var(--orange); }
+.opt-btn.selected-multi .opt-letter { background:var(--orange);border-color:var(--orange);color:var(--white); }
+
+.opt-btn.opt-correct { background:#DFFAF0;border-color:var(--green);box-shadow:4px 4px 0 var(--green); }
+.opt-btn.opt-correct .opt-letter { background:var(--green);border-color:var(--green);color:var(--white); }
+.opt-btn.opt-wrong { background:#FFE5E8;border-color:var(--red);box-shadow:4px 4px 0 var(--red); }
+.opt-btn.opt-wrong .opt-letter { background:var(--red);border-color:var(--red);color:var(--white); }
+.opt-btn.opt-missed { background:#FFF3CD;border-color:var(--orange);box-shadow:4px 4px 0 var(--orange);border-style:dashed; }
+.opt-btn.opt-missed .opt-letter { background:var(--orange);border-color:var(--orange);color:var(--white); }
+.opt-btn.opt-dim { opacity:0.35; }
+
+/* confirm */
+.btn-confirm { display:none;margin:0 24px 14px;padding:12px 24px;background:var(--orange);border:3px solid var(--navy);border-radius:14px;box-shadow:5px 5px 0 var(--navy);color:var(--white);font-family:var(--font);font-size:15px;font-weight:800;cursor:pointer;transition:transform 0.13s,box-shadow 0.13s; }
+.btn-confirm:hover { transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--navy); }
+
+/* feedback */
+.feedback-box { display:none;margin:0 24px 0;padding:16px 18px;border:3px solid var(--navy);border-radius:18px;font-size:14px;font-weight:700;line-height:1.65;color:var(--navy);animation:popIn 0.25s cubic-bezier(.34,1.56,.64,1); }
+.fb-correct { background:#DFFAF0; }
+.fb-partial { background:#FFF8E1; }
+.fb-wrong   { background:#FFE5E8; }
+.fb-icon { font-size:20px;margin-bottom:4px;display:block; }
+.fb-score-pill { display:inline-block;margin-top:8px;padding:3px 12px;background:var(--navy);color:var(--white);border-radius:99px;font-size:12px;font-family:var(--mono); }
+
+/* next */
+.btn-next { display:none;width:calc(100% - 48px);margin:14px 24px 24px;padding:14px;background:var(--navy);border:3px solid var(--navy);border-radius:14px;box-shadow:5px 5px 0 rgba(0,0,0,0.25);color:var(--white);font-family:var(--font);font-size:16px;font-weight:800;cursor:pointer;transition:transform 0.13s,box-shadow 0.13s;letter-spacing:0.02em; }
+.btn-next:hover { transform:translate(-2px,-2px);box-shadow:7px 7px 0 rgba(0,0,0,0.25); }
+
+/* ══════════════════════════════════════
+   RESULTADOS
+══════════════════════════════════════ */
+#results {
+  display: none;
+  width: 100%;
+  max-width: 800px;
+  position: relative;
+  z-index: 1;
+  animation: popIn 0.4s cubic-bezier(.34,1.56,.64,1);
+}
+.res-card { background:var(--white);border:4px solid var(--navy);border-radius:28px;box-shadow:8px 8px 0 var(--navy);overflow:hidden; }
+.res-stripe { height:10px;background:repeating-linear-gradient(-45deg,var(--pink) 0px,var(--pink) 10px,var(--purple) 10px,var(--purple) 20px); }
+.res-header { padding:36px 24px 28px;text-align:center;border-bottom:4px solid var(--navy); }
+.res-header.modo-teoria   { background:var(--blue); }
+.res-header.modo-practica { background:var(--purple); }
+.res-emoji { font-size:64px;display:block;margin-bottom:8px; }
+.res-title { font-size:28px;font-weight:900;color:var(--white);text-shadow:2px 2px 0 var(--navy); }
+.res-sub   { font-size:14px;font-weight:700;color:rgba(255,255,255,0.85);margin-top:4px; }
+
+.res-nota-big {
+  text-align: center;
+  padding: 28px 24px 16px;
+  border-bottom: 3px solid var(--navy);
+}
+.res-nota-num {
+  font-size: 72px;
+  font-weight: 900;
+  color: var(--navy);
+  line-height: 1;
+}
+.res-nota-den { font-size: 32px; font-weight: 700; color: var(--navy); opacity: 0.5; }
+.res-nota-lbl { font-size: 12px; font-weight: 800; font-family: var(--mono); color: var(--navy); opacity: 0.5; text-transform: uppercase; margin-top: 4px; letter-spacing: 0.08em; }
+
+.res-grid { display:grid;grid-template-columns:1fr 1fr 1fr; }
+.res-cell { padding:18px 16px;text-align:center;border-right:3px solid var(--navy); }
+.res-cell:last-child { border-right:none; }
+.res-big { font-size:30px;font-weight:900; }
+.res-lbl { font-size:10px;font-weight:800;opacity:0.5;text-transform:uppercase;font-family:var(--mono);margin-top:2px; }
+
+.res-bar-wrap { padding:16px 24px;border-top:3px solid var(--navy); }
+.res-bar-track { height:14px;background:#eee;border:3px solid var(--navy);border-radius:99px;overflow:hidden; }
+.res-bar-fill  { height:100%;background:linear-gradient(90deg,var(--orange),var(--pink));border-radius:99px;transition:width 1s ease; }
+
+.res-btns { display:grid;grid-template-columns:1fr 1fr;border-top:3px solid var(--navy); }
+.btn-restart { padding:16px;background:var(--orange);border:none;border-right:3px solid var(--navy);color:var(--white);font-family:var(--font);font-size:15px;font-weight:800;cursor:pointer;transition:opacity 0.2s; }
+.btn-go-home { padding:16px;background:var(--navy);border:none;color:var(--white);font-family:var(--font);font-size:15px;font-weight:800;cursor:pointer;transition:opacity 0.2s; }
+.btn-restart:hover, .btn-go-home:hover { opacity:0.85; }
+
+/* ── RESPONSIVE ── */
+@media (max-width:600px) {
+  .home-cards { grid-template-columns:1fr; }
+  .home-title { font-size:38px; }
+  .stats-row  { grid-template-columns:1fr 1fr; }
+  .q-text     { font-size:15px; }
+  .card-header,.q-body,.options-grid { padding-left:16px;padding-right:16px; }
+  .btn-next   { width:calc(100% - 32px);margin-left:16px;margin-right:16px; }
+  .btn-confirm,.feedback-box { margin-left:16px;margin-right:16px; }
+  .res-grid   { grid-template-columns:1fr; }
+  .res-cell   { border-right:none;border-bottom:3px solid var(--navy); }
+  .res-cell:last-child { border-bottom:none; }
+  .res-btns   { grid-template-columns:1fr; }
+  .btn-restart { border-right:none;border-bottom:3px solid var(--navy); }
+}
+</style>
+</head>
+<body>
+
+<div class="blob-bg b1"></div>
+<div class="blob-bg b2"></div>
+<div class="blob-bg b3"></div>
+<div class="blob-bg b4"></div>
+
+<!-- ══ PANTALLA INICIO ══ -->
+<div id="home">
+  <div class="home-header">
+    <div class="home-title">QUIZ <span>TIME!</span> 🎯</div>
+    <div class="home-sub">Programación III · Elegí tu modo de estudio</div>
+  </div>
+  <div class="home-cards">
+    <div class="mode-card teoria" onclick="startQuiz('teoria')">
+      <div class="mode-emoji">🧠</div>
+      <div class="mode-title">Teoría</div>
+      <div class="mode-pill">BLOQUE 1</div>
+      <div class="mode-info">50 preguntas aleatorias sobre infraestructura, HTTP, DNS, JS y más</div>
+      <div class="mode-formula">0.2 × 50 = <strong>10 puntos</strong></div>
+    </div>
+    <div class="mode-card practica" onclick="startQuiz('practica')">
+      <div class="mode-emoji">💻</div>
+      <div class="mode-title">Práctica</div>
+      <div class="mode-pill">BLOQUE 2</div>
+      <div class="mode-info">30 preguntas aleatorias con código: CSS, JS, DOM y más</div>
+      <div class="mode-formula">0.33 × 30 = <strong>10 puntos</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div id="quiz-wrap" style="display:none; flex-direction:column; align-items:center; width:100%; max-width:800px; position:relative; z-index:1;">
+
+  <div class="top-bar">
+    <div class="quiz-brand">QUIZ <span>TIME!</span></div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="face" id="top-face">😎</div>
+      <button class="btn-home" onclick="goHome()">← Inicio</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-label">Pregunta</span>
+      <span class="stat-val c-orange" id="stat-prog">1/50</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Correctas</span>
+      <span class="stat-val c-green" id="stat-correct">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Incorrectas</span>
+      <span class="stat-val" style="color:var(--red)" id="stat-wrong">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Nota actual</span>
+      <span class="stat-val c-blue" id="stat-nota">0.0</span>
+    </div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+  </div>
+
+  <div class="quiz-card" id="quiz-card">
+    <div class="card-stripe"></div>
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="q-badge" id="q-badge">TEORÍA</span>
+        <span class="multi-badge" id="multi-badge" style="display:none">✦ MÚLTIPLE RESPUESTA</span>
+      </div>
+      <span class="bloque-tag" id="bloque-tag">BLOQUE 1 · TEORÍA</span>
+    </div>
+    <div class="q-body">
+      <p class="q-text" id="q-text"></p>
+      <pre class="code-block" id="q-code" style="display:none"></pre>
+    </div>
+    <div class="options-grid" id="options-grid"></div>
+    <button class="btn-confirm" id="btn-confirm" onclick="confirmMulti()">Confirmar respuestas ✓</button>
+    <div class="feedback-box" id="feedback-box"></div>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">Siguiente →</button>
+  </div>
+</div>
+
+<!-- ══ RESULTADOS ══ -->
+<div id="results" style="display:none; width:100%; max-width:800px; position:relative; z-index:1; animation:popIn 0.4s cubic-bezier(.34,1.56,.64,1);">
+  <div class="res-card">
+    <div class="res-stripe"></div>
+    <div class="res-header" id="res-header">
+      <span class="res-emoji" id="res-emoji">🏆</span>
+      <div class="res-title" id="res-title">¡Examen completado!</div>
+      <div class="res-sub"  id="res-sub">Resultado Final</div>
+    </div>
+    <div class="res-nota-big">
+      <div><span class="res-nota-num" id="res-nota">0.0</span><span class="res-nota-den"> / 10</span></div>
+      <div class="res-nota-lbl">Nota Final</div>
+    </div>
+    <div class="res-grid">
+      <div class="res-cell">
+        <div class="res-big c-green" id="res-ok">0</div>
+        <div class="res-lbl">Correctas</div>
+      </div>
+      <div class="res-cell">
+        <div class="res-big" style="color:var(--red)" id="res-wrong">0</div>
+        <div class="res-lbl">Incorrectas</div>
+      </div>
+      <div class="res-cell">
+        <div class="res-big c-orange" id="res-total">0</div>
+        <div class="res-lbl">Total preguntas</div>
+      </div>
+    </div>
+    <div class="res-bar-wrap">
+      <div class="res-bar-track"><div class="res-bar-fill" id="res-bar" style="width:0%"></div></div>
+    </div>
+    <div class="res-btns">
+      <button class="btn-restart" onclick="restartQuiz()">↩ Repetir</button>
+      <button class="btn-go-home" onclick="goHome()">🏠 Inicio</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// BANCO DE PREGUNTAS
+// ════════════════════════════════════════════════════
+const QUESTIONS = [
+  // ══ TEORÍA (50) ══
+  {tipo:"teoria",texto:"¿Qué componente de una URL define el 'idioma' y el nivel de seguridad de la comunicación entre cliente y servidor?",opciones:["Dominio","Puerto","Protocolo","Path","Query params"],correctas:[2],justificacion:"El protocolo (HTTP o HTTPS) define cómo se comunican las partes y el nivel de seguridad del viaje."},
+  {tipo:"teoria",texto:"En la jerarquía DNS, ¿cuál es el paso más rápido para obtener una dirección IP?",opciones:["TLD Name Server","Authoritative Name Server","Resolver recursivo (ISP)","Caché del navegador","Root Name Server"],correctas:[3],justificacion:"La caché del navegador es el primer lugar donde se busca y tiene una latencia de aproximadamente 0ms."},
+  {tipo:"teoria",texto:"¿Cuáles de los siguientes registros DNS mapean un dominio directamente a una dirección IP? (Seleccioná todas las correctas)",opciones:["Registro A","Registro CNAME","Registro MX","Registro AAAA","Registro TXT"],correctas:[0,3],justificacion:"El registro A mapea a IPv4 y el AAAA mapea a IPv6. CNAME es alias de dominio, MX es para correo y TXT es texto libre."},
+  {tipo:"teoria",texto:"¿Cuál es la función principal del registro MX en el sistema DNS?",opciones:["Crear un alias para un dominio","Traducir un dominio a IPv4","Indicar los servidores que manejan el correo del dominio","Verificar la propiedad del dominio","Indicar los servidores autoritativos"],correctas:[2],justificacion:"Los registros MX (Mail Exchange) indican qué servidores manejan el correo electrónico del dominio."},
+  {tipo:"teoria",texto:"Durante el 'Three-Way Handshake' de TCP, ¿qué mensaje envía el servidor al cliente para confirmar que está listo?",opciones:["SYN","ACK","SYN-ACK","FIN","PUSH"],correctas:[2],justificacion:"En el segundo paso el servidor responde con un SYN-ACK confirmando su disponibilidad para conectar."},
+  {tipo:"teoria",texto:"¿Qué protocolo de transporte es preferible para streaming o juegos online donde la velocidad es crítica?",opciones:["TCP","HTTP","TLS","UDP","IP"],correctas:[3],justificacion:"UDP es más rápido porque envía paquetes sin confirmar su recepción, ideal para tiempo real."},
+  {tipo:"teoria",texto:"¿Qué significa que HTTP sea un protocolo 'sin estado' (stateless)?",opciones:["Que no requiere una conexión física","Que el servidor no recuerda peticiones anteriores de forma independiente","Que siempre requiere una contraseña","Que los datos viajan cifrados","Que solo funciona en el puerto 80"],correctas:[1],justificacion:"Cada petición es independiente; el servidor no recuerda por sí solo que ya hablaste con él antes."},
+  {tipo:"teoria",texto:"¿Cuál es el puerto por defecto que utiliza el protocolo HTTPS?",opciones:["80","21","443","8080","3000"],correctas:[2],justificacion:"HTTP usa el puerto 80, HTTPS utiliza el puerto 443 para comunicaciones seguras."},
+  {tipo:"teoria",texto:"En el handshake de TLS, ¿quién proporciona el certificado digital para demostrar su identidad?",opciones:["El cliente","La autoridad de certificación (CA)","El servidor","El ISP","El Root Name Server"],correctas:[2],justificacion:"El servidor envía su certificado digital en el paso de ServerHello para probar su identidad."},
+  {tipo:"teoria",texto:"¿Cuáles de los siguientes métodos HTTP son idempotentes? (Seleccioná todas las correctas)",opciones:["GET","POST","PUT","DELETE","PATCH"],correctas:[0,2,3],justificacion:"GET, PUT y DELETE son idempotentes: ejecutarlos N veces produce el mismo estado final. POST no lo es."},
+  {tipo:"teoria",texto:"¿Qué código de estado indica que un recurso se ha movido de forma permanente a una nueva URL?",opciones:["201","301","302","404","500"],correctas:[1],justificacion:"El código 301 Moved Permanently indica que la URL cambió definitivamente."},
+  {tipo:"teoria",texto:"¿Qué código de estado HTTP recibís si intentás acceder a un recurso que requiere iniciar sesión?",opciones:["400 Bad Request","401 Unauthorized","403 Forbidden","404 Not Found","429 Too Many Requests"],correctas:[1],justificacion:"El código 401 indica que el usuario no está autenticado (el servidor no sabe quién sos)."},
+  {tipo:"teoria",texto:"¿Cuáles de los siguientes códigos pertenecen a la familia de errores del CLIENTE (4xx)? (Seleccioná todas las correctas)",opciones:["401 Unauthorized","502 Bad Gateway","403 Forbidden","500 Internal Error","422 Unprocessable"],correctas:[0,2,4],justificacion:"401, 403 y 422 son errores 4xx (cliente). 502 y 500 son errores 5xx (servidor)."},
+  {tipo:"teoria",texto:"¿Qué código de estado devuelve el servidor cuando los datos son válidos pero no pasan las reglas de negocio?",opciones:["400","404","422","500","502"],correctas:[2],justificacion:"El código 422 Unprocessable Entity se usa para fallos de validación lógica, como un email duplicado."},
+  {tipo:"teoria",texto:"¿Qué código de estado indica que un intermediario recibió una respuesta inválida del servidor interno?",opciones:["500","502","503","504","404"],correctas:[1],justificacion:"El código 502 Bad Gateway ocurre cuando un proxy recibe una respuesta errónea del servidor interno."},
+  {tipo:"teoria",texto:"En una petición HTTP, ¿qué header indica el formato de los datos que se envían en el cuerpo?",opciones:["Accept","Authorization","User-Agent","Content-Type","Host"],correctas:[3],justificacion:"Content-Type especifica si los datos son JSON, HTML u otro formato para que el receptor sepa cómo procesarlos."},
+  {tipo:"teoria",texto:"¿Qué formato de intercambio de datos es más liviano y tiene soporte nativo en JavaScript?",opciones:["XML","CSV","JSON","YAML","HTML"],correctas:[2],justificacion:"JSON es el estándar actual por ser compacto y fácil de procesar en JS mediante JSON.parse."},
+  {tipo:"teoria",texto:"¿Cuáles son características de XML en comparación con JSON? (Seleccioná todas las correctas)",opciones:["Es más verboso","Usa etiquetas de apertura y cierre","Es más liviano que JSON","Tiene soporte nativo en JavaScript","Permite comentarios dentro del documento"],correctas:[0,1,4],justificacion:"XML es más verboso (usa tags) y permite comentarios. JSON es más liviano y tiene soporte nativo en JS."},
+  {tipo:"teoria",texto:"¿Qué tipo de API permite al cliente pedir exactamente los datos que necesita, evitando el over-fetching?",opciones:["REST","SOAP","gRPC","GraphQL","WebSockets"],correctas:[3],justificacion:"GraphQL permite definir la forma exacta de la respuesta desde el cliente."},
+  {tipo:"teoria",texto:"En el modelo OSI, ¿en qué capa operan HTTP, DNS y SMTP?",opciones:["Capa 1: Física","Capa 3: Red","Capa 4: Transporte","Capa 7: Aplicación","Capa 2: Enlace de datos"],correctas:[3],justificacion:"La capa 7 (Aplicación) es la interfaz directa con el usuario y sus programas."},
+  {tipo:"teoria",texto:"¿Cuál es la función de la Capa 3 (Red) en el modelo OSI?",opciones:["Transmitir bits por cables","Enrutar paquetes de origen a destino usando direcciones IP","Controlar el flujo de datos y errores","Cifrar y comprimir datos","Gestionar la interfaz de usuario"],correctas:[1],justificacion:"La capa de Red se encarga del direccionamiento lógico e IP para mover datos entre redes distintas."},
+  {tipo:"teoria",texto:"¿Qué tipo de hosting consiste en un servidor físico exclusivo para un solo cliente?",opciones:["Shared Hosting","VPS","Servidor Dedicado","Cloud Hosting","Serverless"],correctas:[2],justificacion:"El servidor dedicado ofrece máximo rendimiento y control total sobre el hardware físico."},
+  {tipo:"teoria",texto:"¿Qué componente de infraestructura distribuye las peticiones entre múltiples instancias para evitar sobrecargas?",opciones:["CDN","Firewall","Load Balancer","Cache (Redis)","Proxy inverso"],correctas:[2],justificacion:"El balanceador de carga asegura que ningún servidor individual se sature distribuyendo el tráfico."},
+  {tipo:"teoria",texto:"¿Cuál es el objetivo principal de una CDN?",opciones:["Almacenar la base de datos principal","Servir contenido estático desde el servidor más cercano al usuario","Ejecutar lógica de negocio","Cifrar la comunicación","Reemplazar al DNS"],correctas:[1],justificacion:"Las CDN mejoran la velocidad global cacheando archivos en nodos distribuidos geográficamente."},
+  {tipo:"teoria",texto:"¿Qué árbol construye el navegador al leer el código CSS durante el Critical Rendering Path?",opciones:["DOM","Render Tree","CSSOM","Layout","Paint"],correctas:[2],justificacion:"El CSSOM (CSS Object Model) es el árbol de reglas de estilo procesado por el navegador."},
+  {tipo:"teoria",texto:"¿Cuáles de los siguientes pasos forman parte del Critical Rendering Path? (Seleccioná todas las correctas)",opciones:["Parse HTML → DOM","Parse CSS → CSSOM","DOM + CSSOM → Render Tree","Render Tree → Layout","Layout → Paint"],correctas:[0,1,2,3,4],justificacion:"El Critical Rendering Path completo: DOM → CSSOM → Render Tree → Layout → Paint."},
+  {tipo:"teoria",texto:"¿Qué tecnología del tridente del frontend se encarga de la estructura y el contenido semántico?",opciones:["CSS","JavaScript","HTML","SQL","JSON"],correctas:[2],justificacion:"HTML define QUÉ hay en la página y su significado semántico."},
+  {tipo:"teoria",texto:"¿Qué analogía describe mejor la función de JavaScript en el desarrollo web?",opciones:["El esqueleto del cuerpo","La ropa y el estilo","Los músculos y el cerebro","El terreno de una casa","La guía telefónica"],correctas:[2],justificacion:"JavaScript define cómo se comporta la página y reacciona a las acciones del usuario."},
+  {tipo:"teoria",texto:"¿Qué sucede inmediatamente después de que el DNS resuelve una IP en el viaje de una petición HTTPS?",opciones:["TLS Handshake","HTTP Request","TCP Handshake","Renderizado de la página","Descarga del HTML"],correctas:[2],justificacion:"Una vez obtenida la IP, el primer paso de conexión es el apretón de manos TCP."},
+  {tipo:"teoria",texto:"¿Qué comando de JavaScript se usa para mostrar resultados en la consola del navegador?",opciones:["print()","console.log()","alert()","document.write()","system.out.println()"],correctas:[1],justificacion:"console.log() es la herramienta estándar para imprimir valores en la Consola de DevTools."},
+  {tipo:"teoria",texto:"¿Qué palabra clave declara variables cuyo valor NO cambiará?",opciones:["let","var","const","static","fixed"],correctas:[2],justificacion:"const declara constantes que no pueden ser reasignadas."},
+  {tipo:"teoria",texto:"¿Cuál es la diferencia entre == y === en JavaScript?",opciones:["No hay diferencia","== compara solo el valor y === compara valor y tipo","=== es solo para números","== es más rápido","== es obligatorio en condicionales"],correctas:[1],justificacion:"Se recomienda usar === para evitar conversiones automáticas de tipo inesperadas."},
+  {tipo:"teoria",texto:"¿Cuáles de las siguientes afirmaciones sobre null y undefined son correctas? (Seleccioná todas las correctas)",opciones:["null es ausencia intencional de valor","undefined significa variable sin asignar","null === undefined es true","typeof null es 'object'","typeof undefined es 'undefined'"],correctas:[0,1,3,4],justificacion:"null es ausencia intencional (typeof null === 'object', bug histórico). undefined es variable no asignada. null === undefined es false."},
+  {tipo:"teoria",texto:"¿Cuál es el operador lógico que invierte un valor booleano (NOT)?",opciones:["&&","||","!","!=","=="],correctas:[2],justificacion:"El símbolo ! cambia un true a false y viceversa."},
+  {tipo:"teoria",texto:"¿Cómo se llama el bloque de código reutilizable que se puede invocar múltiples veces?",opciones:["Variable","Objeto","Función","Array","Bucle"],correctas:[2],justificacion:"Las funciones permiten organizar el código y evitar la repetición."},
+  {tipo:"teoria",texto:"En una arrow function con cuerpo de una sola expresión, ¿qué se puede omitir?",opciones:["Los paréntesis de los parámetros","Las llaves y la palabra return","El nombre de la función","Los puntos y coma","Nada, es obligatorio"],correctas:[1],justificacion:"Las funciones flecha permiten un retorno implícito en sintaxis de una sola línea."},
+  {tipo:"teoria",texto:"¿Qué método de arrays transforma cada elemento y devuelve un nuevo array del mismo largo?",opciones:["filter()","find()","map()","forEach()","push()"],correctas:[2],justificacion:"map() crea un nuevo array aplicando una función de transformación a cada elemento del original."},
+  {tipo:"teoria",texto:"¿Qué método de arrays devuelve únicamente el PRIMER elemento que cumple una condición?",opciones:["map()","filter()","find()","slice()","reduce()"],correctas:[2],justificacion:"find() detiene la búsqueda en cuanto encuentra la primera coincidencia."},
+  {tipo:"teoria",texto:"En un objeto de JavaScript, ¿cómo se denominan las funciones que actúan como propiedades?",opciones:["Atributos","Métodos","Claves","Eventos","Callbacks"],correctas:[1],justificacion:"Un método es una función definida dentro de un objeto que accede a sus propiedades mediante this."},
+  {tipo:"teoria",texto:"¿Qué bucle es el más adecuado cuando se conoce de antemano el número exacto de iteraciones?",opciones:["while","do...while","for clásico","for...in","infinite loop"],correctas:[2],justificacion:"El bucle for permite definir el inicio, la condición y el incremento en una sola línea."},
+  {tipo:"teoria",texto:"¿Qué sucede si la condición de un bucle while nunca se vuelve falsa?",opciones:["El código se salta","El navegador se congela debido a un bucle infinito","Se produce un error de sintaxis","El servidor se apaga","Se ejecuta solo una vez"],correctas:[1],justificacion:"Un bucle infinito consume recursos hasta bloquear la ejecución del programa."},
+  {tipo:"teoria",texto:"¿Qué determina desde qué parte del código se puede acceder a una variable?",opciones:["El Hosting","El Scope (alcance)","El DOM","El Tipado","La Cascada"],correctas:[1],justificacion:"El scope define si una variable es global, local a una función o local a un bloque."},
+  {tipo:"teoria",texto:"¿Cuál es el punto de entrada global para manipular el DOM mediante JavaScript?",opciones:["window","document","html","body","script"],correctas:[1],justificacion:"El objeto document permite navegar y modificar cualquier nodo de la página."},
+  {tipo:"teoria",texto:"¿Qué método del DOM es el más flexible para seleccionar elementos usando selectores de CSS?",opciones:["getElementById()","getElementsByClassName()","querySelector()","getElementsByTagName()","createElement()"],correctas:[2],justificacion:"querySelector() permite usar cualquier selector CSS (clases, IDs, combinadores)."},
+  {tipo:"teoria",texto:"¿Qué propiedad del DOM cambia el texto de un elemento de forma segura sin interpretar HTML?",opciones:["innerHTML","value","textContent","style","classList"],correctas:[2],justificacion:"textContent es preferible por seguridad (evita XSS) cuando no se necesita insertar etiquetas HTML."},
+  {tipo:"teoria",texto:"¿Qué método se usa para registrar una función que responda a una acción del usuario como un click?",opciones:["setAttribute()","appendChild()","addEventListener()","remove()","toggle()"],correctas:[2],justificacion:"addEventListener() es la forma moderna de escuchar y manejar eventos en el DOM."},
+  {tipo:"teoria",texto:"¿Cuáles de las siguientes afirmaciones sobre el Spread Operator (...) son correctas? (Seleccioná todas las correctas)",opciones:["Expande un iterable en elementos individuales","Puede usarse para clonar arrays","Puede usarse para mergear objetos","Modifica el array original al usarse","Funciona solo con arrays, no con objetos"],correctas:[0,1,2],justificacion:"El spread operator expande iterables, clona arrays ([...arr]) y mergea objetos ({...obj1, ...obj2}). No modifica el original y funciona con arrays y objetos."},
+  {tipo:"teoria",texto:"¿Qué método del objeto event evita que la página se recargue al enviar un formulario?",opciones:["stopPropagation()","preventDefault()","removeAttribute()","createElement()","add()"],correctas:[1],justificacion:"e.preventDefault() cancela el comportamiento por defecto de envío del navegador."},
+  {tipo:"teoria",texto:"¿Cuál es la principal ventaja de usar la estrategia 'Mobile First' en diseño responsivo?",opciones:["Hace que el sitio sea más pesado","Solo funciona en iPhone","Optimiza el rendimiento y genera código más liviano para dispositivos móviles","Elimina la necesidad de usar CSS","Se diseña primero para monitores 4K"],correctas:[2],justificacion:"Mobile First evita cargar estilos innecesarios de escritorio en redes móviles más lentas."},
+  {tipo:"teoria",texto:"¿Qué función de CSS moderno define valores fluidos entre un mínimo y un máximo?",opciones:["min()","max()","clamp()","calc()","repeat()"],correctas:[2],justificacion:"clamp() permite que el diseño se adapte suavemente al viewport sin múltiples media queries."},
+
+  // ══ PRÁCTICA (30) ══
+  {tipo:"practica",texto:"CSS: Box Model — ¿Cuál es el ancho total real (en px) que ocupará este elemento?",codigo:`.caja {\n  width: 300px;\n  padding: 20px;\n  border: 5px solid black;\n  box-sizing: content-box;\n}`,opciones:["300px","320px","325px","350px","344px"],correctas:[3],justificacion:"Con content-box el ancho total es width + padding (izq+der) + border (izq+der): 300 + 40 + 10 = 350px."},
+  {tipo:"practica",texto:"JS: Array Filter — ¿Qué imprimirá la consola?",codigo:`const precios = [100, 200, 300, 400];\nconst caros = precios.filter(p => { p > 250 });\nconsole.log(caros);`,opciones:["[300, 400]","[100, 200]","[] (Array vacío)","undefined","Error de sintaxis"],correctas:[2],justificacion:"Al usar llaves {} en una arrow function se requiere return explícito. Sin él retorna undefined (falsy) y filter devuelve array vacío."},
+  {tipo:"practica",texto:"CSS: Flexbox — ¿Qué propiedades centran al hijo tanto horizontal como verticalmente?",codigo:`.padre {\n  display: flex;\n  height: 200px;\n  /* ¿Qué falta? */\n}`,opciones:["text-align: center; vertical-align: middle;","justify-content: center; align-items: center;","flex-direction: center; align-content: center;","margin: auto;","display: grid-center;"],correctas:[1],justificacion:"justify-content alinea en el eje principal (horizontal por defecto) y align-items en el eje cruzado (vertical)."},
+  {tipo:"practica",texto:"JS: DOM — ¿Cuál es la forma correcta de cambiar el color del texto a rojo?",codigo:`const titulo = document.querySelector("#main-title");`,opciones:["titulo.color = \"red\";","titulo.styles.color = \"red\";","titulo.style.color = \"red\";","titulo.classList.add(\"color:red\");","titulo.setAttribute(\"color\", \"red\");"],correctas:[2],justificacion:"Para modificar estilos individuales en línea se accede a .style seguida de la propiedad CSS en camelCase."},
+  {tipo:"practica",texto:"CSS: Grid — Con 400px de ancho total, ¿cuánto mide la columna del medio?",codigo:`.contenedor {\n  display: grid;\n  grid-template-columns: 1fr 2fr 1fr;\n}`,opciones:["100px","150px","200px","250px","300px"],correctas:[2],justificacion:"Total de fracciones: 4 (1+2+1). 400/4 = 100px por fr. La columna del medio tiene 2fr → 200px."},
+  {tipo:"practica",texto:"JS: Spread Operator — ¿Cuáles de los siguientes usos del spread son CORRECTOS? (Seleccioná todas las correctas)",codigo:`const a = [1, 2, 3];\nconst b = [4, 5, 6];\nconst obj1 = { x: 1 };\nconst obj2 = { y: 2 };`,opciones:["const c = [...a, ...b]","const clone = [...a]","const merged = {...obj1, ...obj2}","const d = ...a + b","const e = [a...b]"],correctas:[0,1,2],justificacion:"[...a, ...b] concatena arrays, [...a] clona un array y {...obj1, ...obj2} mergea objetos. Las últimas dos son sintaxis inválida."},
+  {tipo:"practica",texto:"JS: Event Listener — ¿Qué instrucción hay que agregar para evitar que la página se recargue?",codigo:`const btn = document.querySelector("#btn");\nbtn.addEventListener("click", (e) => {\n   // ¿Qué va aquí?\n});`,opciones:["e.stop();","e.preventDefault();","return false;","e.cancelBubble();","system.pause();"],correctas:[1],justificacion:"El método preventDefault() cancela el comportamiento predeterminado del navegador para ese evento."},
+  {tipo:"practica",texto:"JS: Array Map — ¿Cuál es el resultado de res?",codigo:`const nums = [1, 2, 3];\nconst res = nums.map(n => n * 2);\nconsole.log(res);`,opciones:["[1, 2, 3]","[2, 4, 6]","6","[1, 4, 9]","undefined"],correctas:[1],justificacion:"map crea un nuevo array aplicando la función (multiplicar por 2) a cada elemento del original."},
+  {tipo:"practica",texto:"CSS: Especificidad — ¿De qué color se verá el elemento <p id=\"destacado\" class=\"texto\">?",codigo:`p { color: blue; }\n.texto { color: green; }\n#destacado { color: red; }`,opciones:["Azul","Verde","Rojo","Negro (por defecto)","Transparente"],correctas:[2],justificacion:"El ID (#) tiene la especificidad más alta (100 pts), superando clases (10 pts) y etiquetas (1 pt)."},
+  {tipo:"practica",texto:"JS: DOM — ¿Por qué falla el código siguiente?",codigo:`const parrafos = document.querySelectorAll(".info");\nparrafos.style.color = "blue";`,opciones:[".info debe ser #info","querySelectorAll devuelve una NodeList, no un solo elemento. Hay que recorrerla.","El método correcto es setStyles.","No se puede cambiar el color con JS.","Falta el punto y coma."],correctas:[1],justificacion:"querySelectorAll devuelve una NodeList. Para aplicar estilos hay que iterarla con forEach o un for...of."},
+  {tipo:"practica",texto:"CSS: Flexbox Wrap — ¿Cómo hago para que el segundo hijo baje a la siguiente línea?",codigo:`.contenedor {\n  display: flex;\n  width: 300px;\n}\n.hijo { width: 200px; }`,opciones:["flex-direction: column;","flex-wrap: wrap;","display: block;","overflow: scroll;","align-content: space-between;"],correctas:[1],justificacion:"flex-wrap: wrap permite que los hijos pasen a una nueva línea si superan el ancho del contenedor."},
+  {tipo:"practica",texto:"JS: Desestructuración — ¿Qué imprime la consola?",codigo:`const user = { nombre: "Ana", edad: 25, ciudad: "Salta" };\nconst { nombre, ciudad } = user;\nconsole.log(ciudad);`,opciones:["{ ciudad: \"Salta\" }","undefined","Salta","user.ciudad","Error de referencia"],correctas:[2],justificacion:"La desestructuración extrae los valores de las propiedades y los asigna a variables con el mismo nombre."},
+  {tipo:"practica",texto:"CSS: Position — ¿Respecto a qué elemento se posicionará el .hijo?",codigo:`.padre { position: static; }\n.hijo { position: absolute; top: 0; left: 0; }`,opciones:["Al .padre","Al body (o viewport)","Al centro de la pantalla","No se moverá","Al elemento hermano más cercano"],correctas:[1],justificacion:"Un elemento absolute se posiciona respecto al ancestro más cercano con position distinto de static. Si no hay ninguno, usa el viewport/body."},
+  {tipo:"practica",texto:"JS: Spread — ¿Cuál es el resultado de ejecutar este código?",codigo:`const original = [1, 2, 3];\nconst copia = [...original];\ncopia.push(4);\nconsole.log(original);\nconsole.log(copia);`,opciones:["[1,2,3,4] y [1,2,3,4]","[1,2,3] y [1,2,3,4]","[1,2,3] y [1,2,3]","Error: original es inmutable","undefined y [1,2,3,4]"],correctas:[1],justificacion:"El spread crea una copia superficial (shallow copy). Modificar copia no afecta al array original."},
+  {tipo:"practica",texto:"CSS: Unidades — Si el tamaño de fuente raíz (html) es 16px, ¿cuánto equivale 2rem?",opciones:["16px","20px","32px","64px","Depende del elemento padre"],correctas:[2],justificacion:"rem es relativo al tamaño de fuente del elemento raíz: 16px × 2 = 32px."},
+  {tipo:"practica",texto:"JS: DOM — ¿Cómo inserto el nuevo li al final de la lista?",codigo:`const lista = document.querySelector("#lista");\nconst nuevo = document.createElement("li");\nnuevo.textContent = "Item 4";\n// ¿Cómo lo inserto al final?`,opciones:["lista.add(nuevo);","lista.innerHTML += nuevo;","lista.appendChild(nuevo);","lista.insert(nuevo);","nuevo.attachTo(lista);"],correctas:[2],justificacion:"appendChild() inserta un nodo como el último hijo de un elemento padre."},
+  {tipo:"practica",texto:"CSS: Flexbox Axis — Con flex-direction: column, ¿qué es correcto? (Seleccioná todas las correctas)",opciones:["justify-content controla el eje horizontal","justify-content controla el eje vertical","align-items controla el eje vertical","align-items controla el eje horizontal","Los ejes no cambian con flex-direction"],correctas:[1,3],justificacion:"Con flex-direction: column el eje principal es vertical (justify-content) y el cruzado es horizontal (align-items)."},
+  {tipo:"practica",texto:"JS: Logical Operators — ¿Qué se verá en la consola?",codigo:`const edad = 16;\nconst pase = true;\nif (edad >= 18 || pase) {\n  console.log("Entra");\n}`,opciones:["\"Entra\"","Nada","Error","true","false"],correctas:[0],justificacion:"El operador OR (||) devuelve true si al menos una condición se cumple. Tiene el pase, así que entra."},
+  {tipo:"practica",texto:"CSS: Mobile First — ¿Cuál es la media query correcta para tablets (768px+) con estrategia Mobile First?",opciones:["@media (max-width: 768px) { ... }","@media (min-width: 768px) { ... }","@media (width: 768px) { ... }","@screen and (768px) { ... }","@tablet { ... }"],correctas:[1],justificacion:"Mobile First utiliza min-width para ir añadiendo estilos a medida que la pantalla crece."},
+  {tipo:"practica",texto:"JS: ClassList Toggle — Si la clase 'rojo' ya existe al hacer click, ¿qué sucede?",codigo:`const caja = document.querySelector(".caja");\ncaja.addEventListener("click", () => {\n  caja.classList.toggle("rojo");\n});`,opciones:["Se duplica","Se elimina","No pasa nada","Cambia de nombre","El código da error"],correctas:[1],justificacion:"toggle agrega la clase si no existe y la quita si ya está presente."},
+  {tipo:"practica",texto:"CSS: Grid Gap — ¿Qué propiedad da espacio entre celdas sin usar márgenes en los hijos?",opciones:["spacing","grid-margin","gap (o grid-gap)","padding-grid","cell-spacing"],correctas:[2],justificacion:"gap define la separación entre filas y columnas dentro de un contenedor grid o flex."},
+  {tipo:"practica",texto:"JS: Array Find — ¿Qué contiene la variable encontrado?",codigo:`const items = [{id: 1}, {id: 2}, {id: 3}];\nconst encontrado = items.find(i => i.id === 2);`,opciones:["El índice 1","El objeto {id: 2}","Un array con [{id: 2}]","true","undefined"],correctas:[1],justificacion:"find devuelve el primer elemento (el objeto completo) que cumple la condición, no el índice."},
+  {tipo:"practica",texto:"JS: Spread con objetos — ¿Cuál es el valor de resultado?",codigo:`const base  = { color: "rojo", size: "M" };\nconst extra = { size: "XL", stock: 10 };\nconst resultado = { ...base, ...extra };`,opciones:["{ color:\"rojo\", size:\"M\", stock:10 }","{ color:\"rojo\", size:\"XL\", stock:10 }","{ size:\"XL\", stock:10 }","Error al mergear objetos con spread","{ color:\"rojo\", size:[\"M\",\"XL\"], stock:10 }"],correctas:[1],justificacion:"Al mergear objetos con spread, las propiedades del segundo sobrescriben las del primero si colisionan. size:'M' es sobreescrito por size:'XL'."},
+  {tipo:"practica",texto:"JS: Const — ¿Qué sucede al ejecutar este código?",codigo:`const puntos = 10;\npuntos = 20;`,opciones:["puntos ahora vale 20","Error: Assignment to constant variable","Error de sintaxis","puntos sigue valiendo 10 sin error","Se crea una nueva variable global"],correctas:[1],justificacion:"Las variables declaradas con const no pueden ser reasignadas. Intentarlo lanza un TypeError."},
+  {tipo:"practica",texto:"CSS: Clamp — ¿Qué valor tendrá la fuente si 5vw equivale a 0.5rem?",codigo:`h1 { font-size: clamp(1rem, 5vw, 3rem); }`,opciones:["0.5rem","1rem","3rem","5vw","Error de CSS"],correctas:[1],justificacion:"clamp limita el valor entre un mínimo y un máximo. Si el valor ideal (0.5rem) es menor al mínimo (1rem), se usa el mínimo."},
+  {tipo:"practica",texto:"JS: DOM textContent — ¿Cómo se verá esto en la página?",codigo:`const div = document.querySelector("div");\ndiv.textContent = "<h1>Hola</h1>";`,opciones:["Un título 'Hola' gigante.","El texto literal \"<h1>Hola</h1>\" (etiquetas visibles).","Nada, es inválido.","Solo la palabra 'Hola' en negrita.","Un error en consola."],correctas:[1],justificacion:"textContent trata todo como texto plano y no interpreta etiquetas HTML, lo cual evita ataques XSS."},
+  {tipo:"practica",texto:"CSS: Z-index — ¿Cuál es el requisito para que z-index funcione?",opciones:["Que tenga un background-color.","Que su display sea block.","Que tenga una propiedad position distinta de static.","Que sea hijo de un div.","Que tenga un ID único."],correctas:[2],justificacion:"z-index solo aplica a elementos posicionados (relative, absolute, fixed o sticky)."},
+  {tipo:"practica",texto:"JS: Parámetros por defecto — ¿Qué imprime la consola?",codigo:`function saludar(nombre = "Invitado") {\n  return \`Hola \${nombre}\`;\n}\nconsole.log(saludar());`,opciones:["Hola undefined","Hola","Hola Invitado","Error de parámetros","undefined"],correctas:[2],justificacion:"El parámetro por defecto se activa cuando no se envía ningún argumento al llamar a la función."},
+  {tipo:"practica",texto:"CSS: Flex-grow — Si solo a un hijo le pongo flex-grow: 1, ¿qué pasará?",opciones:["Ese hijo se hará el doble de grande.","Los otros dos hijos desaparecerán.","Ese hijo ocupará todo el espacio sobrante del contenedor.","El contenedor se hará más grande.","No pasará nada."],correctas:[2],justificacion:"flex-grow define la capacidad de un elemento para crecer y ocupar el espacio disponible en el eje principal."},
+  {tipo:"practica",texto:"JS: Value Property — ¿Cómo obtengo lo que escribió el usuario en el input?",codigo:`const input = document.querySelector("#user-input");`,opciones:["input.text","input.getContent()","input.value","input.innerHTML","input.data"],correctas:[2],justificacion:"Los elementos de formulario (input, select, textarea) almacenan su contenido en la propiedad .value."},
+  {tipo:"practica",texto:"JS: Array Splice — ¿Cómo queda el array final?",codigo:`const colores = ["rojo", "verde", "azul"];\ncolores.splice(1, 1, "amarillo");`,opciones:["[\"rojo\", \"amarillo\", \"verde\", \"azul\"]","[\"amarillo\", \"verde\", \"azul\"]","[\"rojo\", \"amarillo\", \"azul\"]","[\"rojo\", \"verde\", \"amarillo\"]","[\"amarillo\"]"],correctas:[2],justificacion:"splice(1, 1, ...) empieza en índice 1, elimina 1 elemento ('verde') e inserta 'amarillo' en su lugar."},
+];
+
+// ════════════════════════════════════════════════════
+// ESTADO
+// ════════════════════════════════════════════════════
+const LETTERS = ["A","B","C","D","E"];
+const FACES   = {idle:"😎", correct:"🥳", partial:"😅", wrong:"😬", done:"🏆"};
+
+let modo         = null;   // "teoria" | "practica"
+let DECK         = [];
+let current      = 0;
+let answered     = false;
+let selectedMulti= new Set();
+let correctCount = 0;
+let wrongCount   = 0;
+
+// Puntaje por punto respondido (para preguntas multi, cada opción correcta vale fracción)
+// La nota final se calcula siempre sobre las preguntas del deck:
+// Teoría:   nota = correctCount * 0.2      (50 * 0.2 = 10)
+// Práctica: nota = correctCount * (10/30)  (30 * 0.333 = 10)
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function isMulti(q){ return q.correctas.length > 1; }
+function setFace(s){ document.getElementById("top-face").textContent = FACES[s]||"😎"; }
+
+function calcNota(correct, total, m){
+  const factor = m === "teoria" ? 0.2 : 10/30;
+  return Math.min(10, correct * factor);
+}
+
+// ── NAVEGACIÓN DE PANTALLAS ──
+function goHome(){
+  document.getElementById("home").style.display   = "block";
+  document.getElementById("quiz-wrap").style.display = "none";
+  document.getElementById("results").style.display  = "none";
+}
+
+function startQuiz(m){
+  modo          = m;
+  DECK          = shuffle(QUESTIONS.filter(q => q.tipo === m));
+  current       = 0;
+  answered      = false;
+  correctCount  = 0;
+  wrongCount    = 0;
+  selectedMulti = new Set();
+
+  document.getElementById("home").style.display      = "none";
+  document.getElementById("results").style.display   = "none";
+  document.getElementById("quiz-wrap").style.display = "flex";
+
+  document.getElementById("prog-fill").style.width   = "0%";
+
+  // colores por modo
+  const stripe = document.querySelector(".card-stripe");
+  if(m === "teoria"){
+    stripe.style.background = "repeating-linear-gradient(-45deg,#4ECDC4 0px,#4ECDC4 10px,#FFD23F 10px,#FFD23F 20px)";
+  } else {
+    stripe.style.background = "repeating-linear-gradient(-45deg,#C77DFF 0px,#C77DFF 10px,#FFD23F 10px,#FFD23F 20px)";
+  }
+
+  renderQuestion();
+}
+
+function restartQuiz(){
+  document.getElementById("results").style.display = "none";
+  startQuiz(modo);
+}
+
+// ── RENDER ──
+function renderQuestion(){
+  const q = DECK[current];
+  answered      = false;
+  selectedMulti = new Set();
+
+  // badge
+  const badge = document.getElementById("q-badge");
+  badge.textContent = q.tipo === "teoria" ? "TEORÍA" : "PRÁCTICA";
+  badge.className   = "q-badge " + (q.tipo === "teoria" ? "badge-teoria" : "badge-practica");
+
+  document.getElementById("multi-badge").style.display = isMulti(q) ? "inline-flex" : "none";
+  document.getElementById("bloque-tag").textContent    = q.tipo === "teoria" ? "BLOQUE 1 · TEORÍA" : "BLOQUE 2 · PRÁCTICA";
+  document.getElementById("q-text").textContent        = q.texto;
+
+  const ce = document.getElementById("q-code");
+  if(q.codigo){ ce.style.display = "block"; ce.textContent = q.codigo; }
+  else          ce.style.display = "none";
+
+  // opciones
+  const grid = document.getElementById("options-grid");
+  grid.innerHTML = "";
+  q.opciones.forEach((op, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.dataset.idx = i;
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span>${op}</span>`;
+    btn.onclick = isMulti(q) ? () => toggleMulti(i, btn) : () => selectSingle(i);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById("btn-confirm").style.display = isMulti(q) ? "block" : "none";
+  document.getElementById("feedback-box").style.display = "none";
+  document.getElementById("feedback-box").className     = "feedback-box";
+  document.getElementById("btn-next").style.display     = "none";
+
+  const card = document.getElementById("quiz-card");
+  card.style.animation = "none"; card.offsetHeight;
+  card.style.animation = "popIn 0.35s cubic-bezier(.34,1.56,.64,1)";
+
+  setFace("idle");
+  updateStats();
+}
+
+// ── SELECCIÓN ──
+function toggleMulti(idx, btn){
+  if(answered) return;
+  if(selectedMulti.has(idx)){
+    selectedMulti.delete(idx);
+    btn.classList.remove("selected-multi");
+  } else {
+    selectedMulti.add(idx);
+    btn.classList.add("selected-multi");
+  }
+}
+
+function confirmMulti(){
+  if(answered || selectedMulti.size === 0) return;
+  resolveAnswer([...selectedMulti], DECK[current]);
+}
+
+function selectSingle(idx){
+  if(answered) return;
+  resolveAnswer([idx], DECK[current]);
+}
+
+// ── RESOLVER ──
+function resolveAnswer(chosen, q){
+  answered = true;
+  const correctSet = new Set(q.correctas);
+  const chosenSet  = new Set(chosen);
+  const total      = q.correctas.length;
+
+  // Para preguntas de múltiple respuesta: acierto parcial
+  let hits   = 0, wrongs = 0;
+  chosen.forEach(i => { if(correctSet.has(i)) hits++; else wrongs++; });
+  const gained      = Math.max(0, hits - wrongs);
+  const allCorrect  = hits === total && wrongs === 0;
+  const noneCorrect = hits === 0;
+
+  // Contar para la nota: una pregunta vale 1 punto completo si está 100% bien
+  // Para multi: suma fracción proporcional de la pregunta
+  const fraccion = gained / total;   // 0 a 1
+  correctCount += fraccion;
+  if(!allCorrect) wrongCount++;
+
+  // Colorear opciones
+  const btns = document.querySelectorAll(".opt-btn");
+  btns.forEach(b => { b.disabled = true; b.classList.remove("selected-multi"); });
+  q.opciones.forEach((_, i) => {
+    const b = btns[i];
+    if(correctSet.has(i) && chosenSet.has(i))      b.classList.add("opt-correct");
+    else if(!correctSet.has(i) && chosenSet.has(i)) b.classList.add("opt-wrong");
+    else if(correctSet.has(i) && !chosenSet.has(i)) b.classList.add("opt-missed");
+    else                                             b.classList.add("opt-dim");
+  });
+
+  document.getElementById("btn-confirm").style.display = "none";
+
+  // Feedback
+  const fb = document.getElementById("feedback-box");
+  let icon, cls, msg;
+  if(allCorrect){
+    icon="✅"; cls="fb-correct";
+    msg=`<strong>¡Perfecto!</strong> ${q.justificacion}`;
+    setFace("correct");
+  } else if(noneCorrect){
+    icon="❌"; cls="fb-wrong";
+    const cl = q.correctas.map(i=>`${LETTERS[i]}) ${q.opciones[i]}`).join(" · ");
+    msg=`<strong>Incorrecto.</strong> Correctas: <em>${cl}</em>. ${q.justificacion}`;
+    setFace("wrong");
+  } else {
+    icon="⚠️"; cls="fb-partial";
+    const cl = q.correctas.map(i=>`${LETTERS[i]}) ${q.opciones[i]}`).join(" · ");
+    msg=`<strong>¡Casi! Respuesta parcial.</strong> Correctas: <em>${cl}</em>. ${q.justificacion}`;
+    setFace("partial");
+  }
+
+  fb.className     = `feedback-box ${cls}`;
+  fb.style.display = "block";
+  fb.innerHTML     = `<span class="fb-icon">${icon}</span>${msg}<div class="fb-score-pill">${gained}/${total} correcta${total>1?"s":""} en esta pregunta</div>`;
+
+  document.getElementById("btn-next").style.display = "block";
+  updateStats();
+}
+
+// ── STATS ──
+function updateStats(){
+  const total = DECK.length;
+  const nota  = calcNota(correctCount, total, modo).toFixed(1);
+  const prog  = ((current + (answered ? 1 : 0)) / total) * 100;
+
+  document.getElementById("stat-prog").textContent    = `${current + 1}/${total}`;
+  document.getElementById("stat-correct").textContent = Math.floor(correctCount * 10) / 10;
+  document.getElementById("stat-wrong").textContent   = wrongCount;
+  document.getElementById("stat-nota").textContent    = nota;
+  document.getElementById("prog-fill").style.width    = prog + "%";
+}
+
+// ── SIGUIENTE ──
+function nextQuestion(){
+  current++;
+  if(current >= DECK.length) showResults();
+  else renderQuestion();
+}
+
+// ── RESULTADOS ──
+function showResults(){
+  document.getElementById("quiz-wrap").style.display = "none";
+
+  const total = DECK.length;
+  const nota  = calcNota(correctCount, total, modo);
+  const notaStr = nota.toFixed(1);
+  const pct   = (nota / 10) * 100;
+
+  let emoji = "💀", title = "¡Seguí practicando!";
+  if(nota >= 9)      { emoji = "🏆"; title = "¡Estás lista para el parcial!"; }
+  else if(nota >= 7) { emoji = "🎉"; title = "¡Muy bien! Revisá los errores."; }
+  else if(nota >= 6) { emoji = "📚"; title = "Aprobado, pero podés mejorar."; }
+  else if(nota >= 4) { emoji = "😬"; title = "Hay que repasar bastante."; }
+
+  setFace("done");
+
+  const headerEl = document.getElementById("res-header");
+  headerEl.className = "res-header modo-" + modo;
+
+  document.getElementById("res-emoji").textContent = emoji;
+  document.getElementById("res-title").textContent = title;
+  document.getElementById("res-sub").textContent   = (modo === "teoria" ? "TEORÍA · 50 preguntas · 0.2 c/u" : "PRÁCTICA · 30 preguntas · 0.33 c/u");
+  document.getElementById("res-nota").textContent  = notaStr;
+  document.getElementById("res-ok").textContent    = correctCount.toFixed(1);
+  document.getElementById("res-wrong").textContent = wrongCount;
+  document.getElementById("res-total").textContent = total;
+
+  document.getElementById("results").style.display = "block";
+  setTimeout(() => { document.getElementById("res-bar").style.width = pct + "%"; }, 300);
+}
+
+// Arrancar en home
+goHome();
+</script>
+</body>
+</html>
